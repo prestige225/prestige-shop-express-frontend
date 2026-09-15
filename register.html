@@ -226,6 +226,54 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #7e22ce;
         }
+
+        @media (max-width: 767px) {
+            body {
+                display: block !important;
+                min-height: 100vh;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            body > .absolute {
+                display: none;
+            }
+
+            .register-container {
+                width: 100% !important;
+                min-height: 100vh;
+                margin: 0;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                background: #ffffff;
+            }
+
+            .register-container > .w-full {
+                width: 100% !important;
+                padding: 24px 24px 28px !important;
+            }
+
+            .register-container .w-20 {
+                width: 88px;
+                height: 88px;
+                margin: 0 auto 18px;
+            }
+
+            .register-container h1 {
+                font-size: 28px !important;
+                line-height: 1.15;
+            }
+
+            .register-container input {
+                min-height: 52px;
+                font-size: 16px;
+            }
+
+            .register-container button,
+            .register-container a {
+                min-height: 48px;
+            }
+        }
     </style>
 </head>
 <body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen flex items-center justify-center p-4">
@@ -420,7 +468,7 @@
                 <div class="flex items-start">
                     <input type="checkbox" id="terms" class="w-4 h-4 mt-1 text-purple-600 border-gray-300 rounded focus:ring-purple-500" required>
                     <label for="terms" class="ml-2 text-sm text-gray-600">
-                        J'accepte les <a href="#" class="text-purple-600 hover:text-purple-800 font-semibold">conditions d'utilisation</a> et la <a href="#" class="text-purple-600 hover:text-purple-800 font-semibold">politique de confidentialité</a>
+                        J'accepte les <a href="#" class="text-purple-600 hover:text-purple-800 font-semibold">conditions d'utilisation</a> et la <a href="/privacy" class="text-purple-600 hover:text-purple-800 font-semibold">politique de confidentialité</a>
                     </label>
                 </div>
                 
@@ -619,9 +667,6 @@
         // === FIN DÉTECTION ERREUR OAUTH ===
         
         document.addEventListener('DOMContentLoaded', function() {
-            // Détection de l'erreur origin_mismatch
-            setupOriginMismatchDetection();
-            
             // Fonction pour vérifier la force du mot de passe (simplifiée)
             function checkPasswordStrength(password) {
                 // Juste vérifier la longueur
@@ -656,7 +701,7 @@
                 const terms = document.getElementById('terms').checked;
                 
                 // Vérification des champs vides
-                if (!fullname || !email || !phone || !password || !confirmPassword) {
+                if (!fullname || !email || !password || !confirmPassword) {
                     showError('Veuillez remplir tous les champs.');
                     return;
                 }
@@ -669,16 +714,16 @@
                 console.log('- Mot de passe:', password ? '*** (' + password.length + ' caractères)' : 'vide');
                 console.log('- Confirmation:', confirmPassword ? '*** (' + confirmPassword.length + ' caractères)' : 'vide');
                 
-                // Découpage du nom complet en nom et prénom
+                // Découpage du nom complet comme dans monApp : prénom puis nom.
                 const nameParts = fullname.trim().split(' ');
-                const nom = nameParts[0] || '';
-                const prenom = nameParts.slice(1).join(' ') || '';
+                const prenom = nameParts[0] || '';
+                const nom = nameParts.slice(1).join(' ') || fullname.trim();
                 
                 console.log('Nom:', nom);
                 console.log('Prénom:', prenom);
                 
-                if (!nom || !prenom) {
-                    showError('Veuillez entrer votre nom et prénom séparés par un espace.');
+                if (!prenom || !nom) {
+                    showError('Veuillez entrer votre prénom et votre nom.');
                     return;
                 }
                 
@@ -698,9 +743,9 @@
                 }
                 
                 // Vérification du mot de passe
-                // Validation très simple : juste 8 caractères minimum
-                if (password.length < 8) {
-                    showError('Le mot de passe doit contenir au moins 8 caractères (lettres ou chiffres).');
+                // Le backend et monApp acceptent six caractères minimum.
+                if (password.length < 6) {
+                    showError('Le mot de passe doit contenir au moins 6 caractères.');
                     return;
                 }
                 
@@ -753,28 +798,58 @@
                 })
                 .then(response => {
                     console.log('Réponse HTTP complète:', response);
-                    if (!response.ok) {
-                        return response.json().then(errorData => {
-                            throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error || 'Unknown error'}`);
-                        });
-                    }
-                    return response.json();
+                    return response.text().then(rawBody => {
+                        let data = {};
+
+                        if (rawBody.trim()) {
+                            try {
+                                data = JSON.parse(rawBody);
+                            } catch (parseError) {
+                                throw new Error(`Réponse serveur invalide (HTTP ${response.status})`);
+                            }
+                        }
+
+                        if (!response.ok) {
+                            throw new Error(data.error || data.message || `Erreur HTTP ${response.status}`);
+                        }
+
+                        return data;
+                    });
                 })
                 .then(data => {
                     console.log('Données reçues:', data);
                     if (data.success) {
+                        const backendUser = data?.data?.user || data?.user;
+                        if (!backendUser || !backendUser.id) {
+                            throw new Error('Le serveur n’a pas renvoyé les données utilisateur');
+                        }
+
                         // Stocker les données utilisateur
                         const userData = {
-                            id: data.user.id,
-                            nom: data.user.nom,
-                            prenom: data.user.prenom,
-                            email: data.user.email
+                            id: Number(backendUser.id),
+                            nom: String(backendUser.nom || nom).trim(),
+                            prenom: String(backendUser.prenom || prenom).trim(),
+                            email: String(backendUser.email || email).trim(),
+                            numero: String(backendUser.numero || backendUser.phone || cleanedPhone).trim(),
+                            statut: backendUser.statut || 'actif'
                         };
                         
-                        sessionStorage.setItem('userLoggedIn', 'true');
-                        sessionStorage.setItem('userData', JSON.stringify(userData));
-                        sessionStorage.setItem('userEmail', userData.email);
-                        sessionStorage.setItem('userFullname', `${userData.prenom} ${userData.nom}`.trim());
+                        // Conserver la session après la fermeture de l'application.
+                        localStorage.setItem('userLoggedIn', 'true');
+                        localStorage.setItem('userData', JSON.stringify(userData));
+                        localStorage.setItem('userEmail', userData.email);
+                        localStorage.setItem('userFullname', `${userData.prenom} ${userData.nom}`.trim());
+                        localStorage.setItem('@prestige_shop_user', JSON.stringify(userData));
+                        if (userData.numero) {
+                            localStorage.setItem('userPhone', userData.numero);
+                        }
+
+                        sessionStorage.removeItem('userLoggedIn');
+                        sessionStorage.removeItem('userData');
+                        sessionStorage.removeItem('userEmail');
+                        sessionStorage.removeItem('userFullname');
+                        sessionStorage.removeItem('userPhone');
+                        sessionStorage.removeItem('@prestige_shop_user');
                         
                         showSuccess((data.message || 'Inscription réussie') + '. Vous allez être redirigé vers la page de profil pour compléter vos informations...');
                         document.getElementById('register-form').reset();
@@ -856,7 +931,21 @@
                     credential: response.credential
                 })
             })
-            .then(response => response.json())
+            .then(async response => {
+                const rawBody = await response.text();
+                let data = {};
+                if (rawBody.trim()) {
+                    try {
+                        data = JSON.parse(rawBody);
+                    } catch (parseError) {
+                        throw new Error(`Réponse Google invalide (HTTP ${response.status})`);
+                    }
+                }
+                if (!response.ok) {
+                    throw new Error(data.error || data.message || `Erreur Google HTTP ${response.status}`);
+                }
+                return data;
+            })
             .then(data => {
                 if (data.success) {
                     // Stocker les données utilisateur

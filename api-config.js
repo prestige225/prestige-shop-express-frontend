@@ -10,19 +10,13 @@ if (typeof window.API_BASE_URL === 'undefined') {
     
     // En développement local
     if (['localhost', '127.0.0.1'].includes(hostname)) {
-        // Ports de backend connus (en priorité)
-        const backendPorts = ['5000', '5500', '5504', '5505', '5506'];
         const port = window.location.port;
-        
-        // Si le port actuel est connu, essayer d'utiliser le backend sur ce port
-        if(backendPorts.includes(port)){
-            window.API_BASE_URL = `${protocol}//${hostname}:${port}/api`;
-            console.log('✅ API détecté sur le port actuel:', window.API_BASE_URL);
-        } else {
-            // Sinon, essayer le port 5000 par défaut
-            window.API_BASE_URL = 'http://localhost:5000/api';
-            console.log('⚠️  Fallback vers port 5000:', window.API_BASE_URL);
-        }
+
+        // Le site statique est souvent servi sur 5500/5504/5506.
+        // Ces ports n'acceptent pas les POST /login et /register.
+        window.API_BASE_URL = 'http://localhost:5000/api';
+        window.API_FALLBACK_URL = '';
+        console.log('✅ Mode local détecté, backend local utilisé:', window.API_BASE_URL);
     } else if (fullUrl.includes('prestige-shop-express.onrender.com')) {
         // Sur Render frontend - utiliser toujours le backend séparé
         window.API_BASE_URL = 'https://prestige-shop-backend.onrender.com/api';
@@ -41,8 +35,10 @@ if (typeof window.API_BASE_URL === 'undefined') {
         console.log('🔧 Fallback domaine - Backend local activé:', window.API_BASE_URL);
     }
     
-    // Fallback en cas de problème
-    window.API_FALLBACK_URL = window.API_BASE_URL;
+    // Aucun fallback distant en développement local.
+    if (typeof window.API_FALLBACK_URL === 'undefined') {
+        window.API_FALLBACK_URL = '';
+    }
 }
 
 // Fonction utilitaire pour effectuer les appels API avec gestion des erreurs
@@ -63,11 +59,23 @@ function apiCall(endpoint, options = {}) {
     };
     
     return fetch(url, config)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+        .then(async response => {
+            const rawBody = await response.text();
+            let data = {};
+
+            if (rawBody.trim()) {
+                try {
+                    data = JSON.parse(rawBody);
+                } catch (parseError) {
+                    throw new Error(`Réponse serveur invalide (HTTP ${response.status})`);
+                }
             }
-            return response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || data.message || `Erreur HTTP ${response.status}`);
+            }
+
+            return data;
         })
         .catch(error => {
             console.error('Erreur API:', error);

@@ -115,6 +115,13 @@ def demo_video():
     except Exception as e:
         return f"Erreur: {str(e)}", 500
 
+@app.route('/privacy')
+def privacy():
+    try:
+        return send_from_directory('.', 'privacy.html')
+    except Exception as e:
+        return f"Erreur: {str(e)}", 500
+
 @app.route('/admin/admin_messages.html')
 def admin_messages():
     try:
@@ -131,10 +138,12 @@ def index():
         return f"Erreur: {str(e)}", 500
 
 @app.route('/admin.html')
+@app.route('/admin/')
+@app.route('/admin/admin.html')
 def admin():
     """Servir le fichier admin.html"""
     try:
-        return send_from_directory('admin', 'admin.html')
+        return send_from_directory('.', 'admin.html')
     except Exception as e:
         return f"Erreur: {str(e)}", 500
 
@@ -220,6 +229,7 @@ def sitemap():
             {"url": f"{base_url}/welcome.html", "freq": "monthly", "priority": "0.6"},
             {"url": f"{base_url}/chatbot.html", "freq": "monthly", "priority": "0.5"},
             {"url": f"{base_url}/demo-video-carousel.html", "freq": "monthly", "priority": "0.5"},
+            {"url": f"{base_url}/privacy", "freq": "monthly", "priority": "0.6"},
         ]
 
         # Générer le XML
@@ -272,7 +282,7 @@ def api_produits():
     try:
         import requests
         # Essayer d'abord le backend Render
-        backend_url = os.environ.get('BACKEND_URL', 'https://prestige-shop-backend.onrender.com')
+        backend_url = os.environ.get('BACKEND_URL', 'http://localhost:5001')
         response = requests.get(f'{backend_url}/api/produits', timeout=5)
         return jsonify(response.json())
     except Exception as e:
@@ -288,7 +298,7 @@ def api_commandes():
     """Endpoint API pour charger les commandes"""
     try:
         import requests
-        backend_url = os.environ.get('BACKEND_URL', 'https://prestige-shop-backend.onrender.com')
+        backend_url = os.environ.get('BACKEND_URL', 'http://localhost:5001')
         response = requests.get(f'{backend_url}/api/commandes', timeout=5)
         return jsonify(response.json())
     except Exception as e:

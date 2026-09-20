@@ -2514,6 +2514,138 @@
     
     </style>
 
+    <style id="responsive-layout-fixes">
+        :root {
+            --site-header-height: 170px;
+            --page-gutter: clamp(0.75rem, 3vw, 2rem);
+        }
+
+        html {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            width: 100%;
+            max-width: 100%;
+            min-width: 320px;
+            overflow-x: hidden;
+            padding-top: var(--site-header-height) !important;
+        }
+
+        header {
+            width: 100%;
+            max-width: 100vw;
+            overflow: visible;
+        }
+
+        header > div:first-child,
+        .web-search-row,
+        header > div:last-child > div {
+            min-width: 0;
+        }
+
+        header > div:last-child {
+            width: 100%;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+
+        header > div:last-child::-webkit-scrollbar {
+            display: none;
+        }
+
+        #search-results-section,
+        main,
+        #produits,
+        #contact {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        #produits {
+            scroll-margin-top: calc(var(--site-header-height) + 1rem);
+        }
+
+        #produits > .container {
+            width: 100%;
+            max-width: 1440px;
+            min-width: 0;
+            padding-left: var(--page-gutter);
+            padding-right: var(--page-gutter);
+        }
+
+        #category-descriptions,
+        #products-grid {
+            min-width: 0;
+        }
+
+        #products-grid > * {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        #recommended-carousel,
+        #moment-carousel {
+            width: max-content;
+            min-width: 100%;
+        }
+
+        #produits .overflow-x-auto {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+
+        #produits .overflow-x-auto::-webkit-scrollbar {
+            display: none;
+        }
+
+        @media (max-width: 767px) {
+            :root {
+                --site-header-height: 184px;
+                --page-gutter: 0.75rem;
+            }
+
+            header > div:first-child {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+
+            header button[title="Mon compte"] span {
+                display: none;
+            }
+
+            #produits {
+                padding-top: 1rem;
+            }
+
+            #produits .mb-12 {
+                margin-bottom: 2rem;
+                padding-bottom: 1.25rem;
+            }
+
+            #produits h2 {
+                font-size: clamp(1.25rem, 5vw, 1.5rem);
+            }
+
+            #products-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.625rem;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            :root {
+                --site-header-height: 174px;
+            }
+        }
+    </style>
+
     <!-- Schema JSON-LD pour SEO (Google Rich Snippets) -->
     <script type="application/ld+json">
     {
@@ -2715,6 +2847,27 @@
         </div>
     </div>
 </header>
+
+<script>
+    (() => {
+        const siteHeader = document.querySelector('header');
+        if (!siteHeader) return;
+
+        const syncHeaderHeight = () => {
+            document.documentElement.style.setProperty(
+                '--site-header-height',
+                `${siteHeader.getBoundingClientRect().height}px`
+            );
+        };
+
+        syncHeaderHeight();
+        window.addEventListener('resize', syncHeaderHeight, { passive: true });
+
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(syncHeaderHeight).observe(siteHeader);
+        }
+    })();
+</script>
 
 <!-- Section des résultats de recherche - Affichage normal en grille -->
 <section id="search-results-section" class="w-full bg-gradient-to-b from-purple-50 to-white border-b border-gray-200 hidden py-8 scroll-mt-40">
@@ -5970,9 +6123,11 @@ let currentSort = 'order';
 let searchTimeout = null;
 let isSearchFocused = false;
 let productsPerPage = 20; // Lot assez large pour les défilements rapides
+const initialProductsLimit = 60; // Même premier lot que monApp
+const backgroundProductsLimit = 1000; // Préchargement en arrière-plan comme monApp
 let currentPage = 1;
 let isLoadingMore = false;
-let isInitialLoadComplete = false; // Flag pour empêcher loadMoreProducts() pendant le chargement initial
+let hasMoreProducts = true;
 let allProducts = []; // Stockage de tous les produits récupérés de l'API
 let loadedProductIds = new Set(); // Tracker des produits déjà chargés
 let isLoadingRemainingProducts = false; // Flag pour éviter les appels multiples au chargement du reste
@@ -6368,6 +6523,7 @@ async function loadProductsFromApi(forceRefresh = false) {
         console.log('🔄🔄 RECHARGEMENT FORCÉ - Vidage du cache localStorage');
         allProducts = [];
         loadedProductIds.clear();
+        hasMoreProducts = true;
         // 🧹 Vider TOUS les localStorage liés aux produits
         safeLocalStorage('remove', 'cachedProducts');
         safeLocalStorage('remove', 'productsCacheTime');
@@ -6395,7 +6551,7 @@ async function loadProductsFromApi(forceRefresh = false) {
                         })); // Charger tous les produits du cache
                         allProducts.forEach(p => loadedProductIds.add(String(p.id).trim()));
                         preloadProductImages(allProducts);
-                        currentPage = 1;
+                        currentPage = Math.max(1, Math.min(3, Math.ceil(allProducts.length / productsPerPage)));
                         displayProducts(currentFilter, true);
                         hideSplashScreen();
                         console.log(`✅ ${allProducts.length} produits du cache affichés`);
@@ -6410,7 +6566,6 @@ async function loadProductsFromApi(forceRefresh = false) {
         
         // ⚡ 2️⃣ CHARGER DEPUIS L'API (toujours, pour synchro)
         console.log('⚡ Synchronisation avec l\'API...');
-        const initialProductsLimit = productsPerPage;
         let response = await fetch(`${window.API_BASE_URL}/produits?limit=${initialProductsLimit}&offset=0`);
         
         // Si localhost ne fonctionne pas, fallback vers le backend Render
@@ -6471,15 +6626,18 @@ async function loadProductsFromApi(forceRefresh = false) {
             
             // 💾 REMPLACER AVEC les données fraîches de l'API
             allProducts = apiProducts;
+            // Certains environnements limitent la réponse à 20 malgré limit=60.
+            // Tant qu'un lot est reçu, le préchargement du reste doit continuer.
+            hasMoreProducts = data.produits.length > 0;
             loadedProductIds.clear();
             allProducts.forEach(p => loadedProductIds.add(String(p.id).trim()));
-            preloadProductImages(allProducts);
+            preloadProductImages(allProducts.slice(0, 12));
             
             // Trier
             allProducts.sort((a, b) => a.ordre - b.ordre);
             
             // Afficher
-            currentPage = 1;
+            currentPage = Math.max(1, Math.ceil(allProducts.length / productsPerPage));
             displayProducts(currentFilter, true);
             hideSplashScreen();
             
@@ -6489,14 +6647,10 @@ async function loadProductsFromApi(forceRefresh = false) {
             safeLocalStorage('set', 'cachedProducts', JSON.stringify(allProducts));
             safeLocalStorage('set', 'productsCacheTime', Date.now().toString());
             
-            // Le premier lot est visible; le reste démarre immédiatement en parallèle.
-            isInitialLoadComplete = false;
-            isLoadingMore = true;
-            setProductsLoadingMore(true);
-            void loadRemainingProducts().finally(() => {
-                isLoadingMore = false;
-                setProductsLoadingMore(false);
-            });
+            // Le premier lot est visible immédiatement. Les lots suivants sont chargés au scroll.
+            isLoadingMore = false;
+            setProductsLoadingMore(false);
+            void loadRemainingProducts(backgroundProductsLimit);
             return;
         } else {
             throw new Error('Réponse API invalide');
@@ -6552,7 +6706,7 @@ async function loadProductsFromApi(forceRefresh = false) {
                 </div>
             `;
         }
-        isInitialLoadComplete = true;
+        // Un échec ne signifie pas qu'il n'y a plus de produits : le prochain scroll pourra retenter.
     }
 }
 
@@ -6691,17 +6845,17 @@ function hideSplashScreen() {
 }
 
 // Charger le reste des produits en arrière-plan
-async function loadRemainingProducts() {
+async function loadRemainingProducts(requestLimit = productsPerPage) {
     // Éviter les appels multiples
-    if (isLoadingRemainingProducts) return;
+    if (isLoadingRemainingProducts || !hasMoreProducts) return 0;
     isLoadingRemainingProducts = true;
     
     try {
         // Utiliser le nombre de produits déjà chargés comme offset
         const offset = allProducts.length;
-        console.log(`Chargement des produits restants (offset: ${offset})...`);
+        console.log(`Chargement du prochain lot (offset: ${offset}, limite: ${requestLimit})...`);
         
-        const response = await fetch(`${window.API_BASE_URL}/produits?limit=500&offset=${offset}`);
+        const response = await fetch(`${window.API_BASE_URL}/produits?limit=${requestLimit}&offset=${offset}`);
         
         if (!response.ok) {
             throw new Error(`Erreur réseau: ${response.status}`);
@@ -6710,11 +6864,12 @@ async function loadRemainingProducts() {
         const data = await response.json();
         
         if (!data.success || !data.produits || data.produits.length === 0) {
-            isInitialLoadComplete = true; // Marquer comme complet même s'il n'y a pas de produits restants
-            isLoadingRemainingProducts = false;
+            hasMoreProducts = false;
             console.log('✤ Tous les produits ont été chargés');
-            return;
+            return 0;
         }
+
+        hasMoreProducts = data.produits.length > 0;
         
         // Mapper les produits restants et filtrer les doublons
         const remainingProducts = data.produits
@@ -6723,9 +6878,8 @@ async function loadRemainingProducts() {
         
         if (remainingProducts.length === 0) {
             console.log('⚠️ Aucun nouveau produit trouvé (tous étaient des doublons)');
-            isInitialLoadComplete = true;
-            isLoadingRemainingProducts = false;
-            return;
+            hasMoreProducts = false;
+            return 0;
         }
         
         remainingProducts.sort((a, b) => a.ordre - b.ordre);
@@ -6742,17 +6896,12 @@ async function loadRemainingProducts() {
         localStorage.setItem('cachedProducts', JSON.stringify(allProducts));
         
         console.log(`✅ ${remainingProducts.length} nouveaux produits ajoutés. Total: ${allProducts.length}`);
-        isInitialLoadComplete = true; // Marquer comme complet
-        
-        // Si l'utilisateur est en train de regarder tous les produits, rafraîchir l'affichage
-        if (currentFilter === 'all') {
-            console.log('🔄 Rafraîchissement de l\'affichage - nouveaux produits ajoutés');
-            displayProducts(currentFilter, true);
-        }
+        return remainingProducts.length;
         
     } catch (error) {
         console.error('Erreur lors du chargement des produits restants:', error);
-        isInitialLoadComplete = true; // Marquer comme complet même en cas d'erreur
+        // Garder hasMoreProducts à true pour permettre une nouvelle tentative au prochain scroll.
+        return 0;
     } finally {
         isLoadingRemainingProducts = false;
     }
@@ -7243,7 +7392,7 @@ window.addEventListener('scroll', () => {
         const lastProduct = grid.lastElementChild;
         if (!lastProduct) return;
         
-        const lastProductOffset = lastProduct.offsetTop + lastProduct.clientHeight;
+        const lastProductOffset = lastProduct.getBoundingClientRect().bottom + window.pageYOffset;
         const pageOffset = window.pageYOffset + window.innerHeight;
         
         if (pageOffset > lastProductOffset - PRODUCT_PREFETCH_DISTANCE) {
@@ -7255,21 +7404,7 @@ window.addEventListener('scroll', () => {
 
 // Charger plus de produits avec animation rapide
 function loadMoreProducts() {
-    if (isLoadingMore) return;
-    
-    // Si le chargement initial n'est pas fini mais que nous avons assez de produits pour paginer, continuer
-    if (!isInitialLoadComplete && allProducts.length < productsPerPage * 2) {
-        // Lancer le chargement du reste si pas déjà en cours
-        if (!isLoadingRemainingProducts) {
-            isLoadingMore = true;
-            setProductsLoadingMore(true);
-            loadRemainingProducts().finally(() => {
-                isLoadingMore = false;
-                setProductsLoadingMore(false);
-            });
-        }
-        return;
-    }
+    if (isLoadingMore || isLoadingRemainingProducts) return;
     
     let filteredProducts;
     // Gérer les sous-catégories mode
@@ -7292,6 +7427,16 @@ function loadMoreProducts() {
     }
     
     if (currentPage * productsPerPage >= filteredProducts.length) {
+        if (hasMoreProducts) {
+            isLoadingMore = true;
+            setProductsLoadingMore(true);
+            loadRemainingProducts().then((loadedCount) => {
+                isLoadingMore = false;
+                setProductsLoadingMore(false);
+                if (loadedCount > 0) loadMoreProducts();
+            });
+            return;
+        }
         setProductsLoadingMore(false);
         return; // Plus de produits
     }
@@ -7383,13 +7528,6 @@ function loadMoreProducts() {
         function filterProducts(category) {
             currentFilter = category;
             currentPage = 1; // Reset à la première page
-            
-            // Si l'utilisateur demande "Tous les produits" et que le chargement initial n'est pas fini,
-            // lancer immédiatement le chargement du reste
-            if (category === 'all' && !isInitialLoadComplete && !isLoadingRemainingProducts) {
-                console.log('📌 Chargement urgent des produits restants...');
-                loadRemainingProducts();
-            }
             
             displayProducts(category, true);
             

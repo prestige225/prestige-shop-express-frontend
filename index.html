@@ -1088,7 +1088,7 @@
         }
         
         .cart-scroll {
-            max-height: calc(100vh - 120px);
+            max-height: calc(100dvh - 120px);
             overflow-y: auto;
         }
         
@@ -2689,11 +2689,172 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 0.625rem;
             }
+
+            #products-grid .product-card {
+                border-radius: 0.75rem;
+            }
+
+            #products-grid .product-card:hover {
+                transform: none;
+            }
+
+            #products-grid .product-card > div:first-child {
+                height: clamp(8.5rem, 40vw, 10rem) !important;
+            }
+
+            #products-grid .product-card > div:nth-child(2) {
+                padding: 0.625rem !important;
+            }
+
+            #products-grid .product-card h3 {
+                min-height: 2.5rem;
+                font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+                line-height: 1.25;
+                overflow-wrap: anywhere;
+            }
+
+            #products-grid .product-card .flex.items-baseline {
+                flex-wrap: wrap;
+                gap: 0.25rem 0.5rem;
+            }
+
+            #products-grid .product-card > div:last-child > button {
+                min-height: 2.75rem;
+            }
+
+            #category-buttons .category-tag {
+                min-height: 2.5rem;
+                flex-shrink: 0;
+            }
+
+            #recommended-carousel,
+            #moment-carousel {
+                gap: 0.75rem;
+            }
+
+            #recommended-carousel > *,
+            #moment-carousel > * {
+                width: clamp(9rem, 42vw, 10rem);
+            }
+
+            .cart-float {
+                bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+                left: max(0.75rem, env(safe-area-inset-left)) !important;
+            }
+
+            .back-to-top {
+                right: 0.75rem !important;
+                bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+            }
+
+            #cart-modal > .flex {
+                min-height: 100dvh;
+            }
+
+            #cart-modal > .flex > div {
+                height: 100dvh;
+                padding-bottom: env(safe-area-inset-bottom);
+            }
         }
 
         @media (min-width: 768px) and (max-width: 1024px) {
             :root {
                 --site-header-height: 174px;
+            }
+        }
+
+        .new-year-promo-bar {
+            background: linear-gradient(100deg, #1d1530, #4a3522 52%, #1d1530);
+            border-bottom: 1px solid rgba(238, 204, 139, 0.35);
+            animation: none;
+        }
+
+        .new-year-promo-bar::before {
+            opacity: 0.18;
+        }
+
+        .new-year-promo-bar .promo-text {
+            animation-duration: 28s;
+        }
+
+        .new-year-banner {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border: 1px solid rgba(232, 198, 129, 0.32);
+            border-radius: 1.5rem;
+            background:
+                radial-gradient(circle at 82% 18%, rgba(245, 204, 125, 0.2), transparent 22rem),
+                linear-gradient(118deg, #171329 0%, #332044 55%, #21182d 100%);
+            box-shadow: 0 18px 40px rgba(27, 18, 42, 0.16);
+        }
+
+        .new-year-banner::after {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                radial-gradient(circle, rgba(255, 232, 183, 0.7) 1px, transparent 1.8px),
+                radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.8px);
+            background-position: 12% 28%, 75% 72%;
+            background-size: 46px 46px, 67px 67px;
+            content: "";
+            opacity: 0.18;
+        }
+
+        .new-year-banner-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .new-year-banner-year {
+            color: rgba(245, 211, 147, 0.13);
+            font-size: clamp(5rem, 14vw, 10rem);
+            font-weight: 900;
+            letter-spacing: -0.08em;
+            line-height: 0.9;
+            text-shadow: 0 0 48px rgba(236, 191, 107, 0.12);
+        }
+
+        .new-year-cta-primary {
+            background: linear-gradient(110deg, #f1d49a, #d6ad66);
+            color: #281d2f;
+        }
+
+        .new-year-cta-primary:hover {
+            background: linear-gradient(110deg, #ffe5b1, #e1bb75);
+        }
+
+        .new-year-promotions {
+            scroll-margin-top: calc(var(--site-header-height) + 1rem);
+        }
+
+        .new-year-promo-card {
+            flex: 0 0 clamp(15rem, 76vw, 18rem);
+            border: 1px solid #eee8dc;
+            border-radius: 1rem;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(38, 29, 47, 0.08);
+        }
+
+        .new-year-promo-card img {
+            height: 10rem;
+            width: 100%;
+            object-fit: contain;
+            background: #faf8f4;
+        }
+
+        @media (max-width: 640px) {
+            .new-year-banner {
+                border-radius: 1.1rem;
+            }
+
+            .new-year-banner-year {
+                font-size: clamp(4.5rem, 23vw, 6rem);
+            }
+
+            .new-year-promo-card img {
+                height: 9rem;
             }
         }
     </style>
@@ -2774,17 +2935,16 @@
          </ul>
       </section>   </main>
 
-   <!-- Barre de Promotion Sticky - Spécial Fêtes de Décembre -->
-   <div id="promo-bar" class="promo-bar bg-gradient-to-r from-red-700 via-green-700 to-red-700 text-white py-3 sticky top-0 z-[60] shadow-2xl">
+   <div id="promo-bar" class="promo-bar new-year-promo-bar text-white py-2.5 fixed left-0 right-0 top-0 z-[80] shadow-lg hidden">
        <div class="container mx-auto px-4 flex items-center justify-between relative z-10">
            <div class="flex-1 overflow-hidden">
-               <div class="flex items-center space-x-8 promo-text whitespace-nowrap">
-                   <span class="font-bold text-sm md:text-base">🎄 SPÉCIAL FÊTES : Jusqu'à -30% sur toute la boutique !</span>
-                   <span class="font-bold text-sm md:text-base">🎁 Livraison GRATUITE pour vos cadeaux de Noël dès 40 000 FCFA</span>
-                   <span class="font-bold text-sm md:text-base">✨ Offres magiques de décembre - Gâtez vos proches !</span>
-                   <span class="font-bold text-sm md:text-base">🎅 Idées cadeaux parfaites pour toute la famille</span>
-                   <span class="font-bold text-sm md:text-base">🎄 SPÉCIAL FÊTES : Jusqu'à -30% sur toute la boutique !</span>
-                   <span class="font-bold text-sm md:text-base">🎁 Livraison GRATUITE pour vos cadeaux de Noël dès 40 000 FCFA</span>
+               <div class="inline-flex w-max promo-text whitespace-nowrap" aria-live="polite">
+                   <div class="flex items-center space-x-8 pr-8">
+                       <span id="campaign-ticker-text" class="font-bold text-sm md:text-base"></span>
+                   </div>
+                   <div class="flex items-center space-x-8 pr-8" aria-hidden="true">
+                       <span id="campaign-ticker-duplicate" class="font-bold text-sm md:text-base"></span>
+                   </div>
                </div>
            </div>
            <button onclick="closePromoBar()" title="Fermer la barre de promotion" class="ml-4 text-white hover:text-gray-200 transition-colors relative z-20">
@@ -2874,31 +3034,10 @@
     <!-- Ligne 2: Catégories -->
     <div class="border-t border-gray-100 bg-white">
         <div class="flex items-center overflow-x-auto px-3 md:px-6 py-2">
-            <div class="flex gap-2 md:gap-4 flex-nowrap">
-                <span onclick="filterProducts('all')" class="px-3 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-transparent hover:border-purple-600">
+            <div id="category-buttons" class="flex gap-2 md:gap-4 flex-nowrap" aria-label="Catégories de produits">
+                <button type="button" data-category-filter="all" aria-pressed="true" onclick="filterProducts('all')" class="category-tag px-3 py-1.5 text-xs md:text-sm font-medium text-purple-700 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-purple-600">
                     <i class="fas fa-th mr-1"></i>Tous
-                </span>
-                <span onclick="filterProducts('educatif')" class="px-3 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-transparent hover:border-purple-600">
-                    <i class="fas fa-graduation-cap mr-1"></i>Éducatif
-                </span>
-                <span onclick="filterProducts('electronique')" class="px-3 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-transparent hover:border-purple-600">
-                    <i class="fas fa-laptop mr-1"></i>Électronique
-                </span>
-                <span onclick="filterProducts('mode')" class="px-3 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-transparent hover:border-purple-600">
-                    <i class="fas fa-tshirt mr-1"></i>Mode
-                </span>
-                <span onclick="filterProducts('sport')" class="px-3 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2 border-transparent hover:border-purple-600">
-                    <i class="fas fa-basketball-ball mr-1"></i>Sport
-                </span>
-                <span onclick="filterProducts('beaute')" class="px-2 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer transition-colors border-b-2 border-transparent hover:border-purple-600 whitespace-nowrap">
-                    <i class="fas fa-spa mr-1"></i><span class="inline">Beauté & Cosmétiques</span>
-                </span>
-                <span onclick="filterProducts('fastfood')" class="px-2 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer transition-colors border-b-2 border-transparent hover:border-purple-600 whitespace-nowrap">
-                    <i class="fas fa-hamburger mr-1"></i><span class="inline">Fast Food</span>
-                </span>
-                <span onclick="filterProducts('business')" class="px-2 py-1.5 text-xs md:text-sm font-medium text-gray-700 hover:text-purple-600 cursor-pointer transition-colors border-b-2 border-transparent hover:border-purple-600 whitespace-nowrap">
-                    <i class="fas fa-briefcase mr-1"></i><span class="inline">Prestige Business</span>
-                </span>
+                </button>
             </div>
         </div>
     </div>
@@ -2910,12 +3049,18 @@
         if (!siteHeader) return;
 
         const syncHeaderHeight = () => {
+            const promoBar = document.getElementById('promo-bar');
+            const tickerHeight = promoBar && !promoBar.classList.contains('hidden')
+                ? promoBar.getBoundingClientRect().height
+                : 0;
+            siteHeader.style.top = `${tickerHeight}px`;
             document.documentElement.style.setProperty(
                 '--site-header-height',
-                `${siteHeader.getBoundingClientRect().height}px`
+                `${siteHeader.getBoundingClientRect().height + tickerHeight}px`
             );
         };
 
+        window.updateCampaignTickerLayout = syncHeaderHeight;
         syncHeaderHeight();
         window.addEventListener('resize', syncHeaderHeight, { passive: true });
 
@@ -2947,7 +3092,7 @@
 </section>
 
 <main>
-   
+    <div id="campaigns-container"></div>
 
 <style>
     /* Positionnement des résultats de recherche */
@@ -3232,42 +3377,6 @@ if (images && images.length > 0) {
                 </div>
             </div>
             
-            <!-- Produits recommandés (Carousel Horizontal) -->
-            <div class="mb-12 pb-8 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
-                            <i class="fas fa-star text-yellow-500 mr-3 text-2xl"></i>
-                            Pour vous
-                        </h2>
-                        <p class="text-gray-600 text-sm mt-1">Découvrez nos meilleures sélections</p>
-                    </div>
-                </div>
-                <div class="overflow-x-auto pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 scrollbar-hide">
-                    <div id="recommended-carousel" class="flex gap-4 min-w-min">
-                        <!-- Sera remplie par displayRecommendedProducts() -->
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Produits du Moment (Carousel Horizontal) -->
-            <div class="mb-12 pb-8 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-900 flex items-center">
-                            <i class="fas fa-fire text-red-500 mr-3 text-2xl"></i>
-                            Produits du Moment
-                        </h2>
-                        <p class="text-gray-600 text-sm mt-1">Les plus populaires en ce moment</p>
-                    </div>
-                </div>
-                <div class="overflow-x-auto pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 scrollbar-hide">
-                    <div id="moment-carousel" class="flex gap-4 min-w-min">
-                        <!-- Sera remplie par displayMomentProducts() -->
-                    </div>
-                </div>
-            </div>
-            
             <!-- Products Grid -->
             <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2 sm:gap-3 md:gap-4 pt-2">
                 <!-- Grille vide - sera remplie par l'API -->
@@ -3292,7 +3401,7 @@ if (images && images.length > 0) {
     <!-- Cart Modal -->
     <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 modal-overlay hidden z-[80]">
         <div class="flex items-end sm:items-center justify-center min-h-screen p-0 sm:p-4">
-            <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[100vh] sm:h-[90vh] sm:max-h-[800px] flex flex-col slide-up">
+            <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[100dvh] sm:h-[90vh] sm:max-h-[800px] flex flex-col slide-up">
                 <!-- Cart Header - Fixed -->
                 <div class="gradient-bg text-white p-4 sm:p-6 flex-shrink-0 rounded-t-3xl sm:rounded-t-3xl">
                     <div class="flex items-center justify-between">
@@ -3860,21 +3969,14 @@ if (images && images.length > 0) {
             const promoBar = document.getElementById('promo-bar');
             promoBar.style.transform = 'translateY(-100%)';
             setTimeout(() => {
+                promoBar.classList.add('hidden');
                 promoBar.style.display = 'none';
+                window.updateCampaignTickerLayout?.();
             }, 300);
-            // Sauvegarder dans localStorage pour ne pas réafficher
-            localStorage.setItem('promoBarClosed', 'true');
-        }
-        
-        // Vérifier si la barre a déjà été fermée
-        window.addEventListener('DOMContentLoaded', () => {
-            const promoBarClosed = localStorage.getItem('promoBarClosed');
-            if (promoBarClosed === 'true') {
-                document.getElementById('promo-bar').style.display = 'none';
+            if (window.campaignPromoBarStorageKey) {
+                safeLocalStorage('set', window.campaignPromoBarStorageKey, 'true');
             }
-            
-            // Message de motivation désactivé pour éviter les doublons
-        });
+        }
         
         // ========== BOUTON RETOUR EN HAUT ==========
         const backToTopButton = document.getElementById('back-to-top');
@@ -6206,16 +6308,21 @@ persistCart();
 let currentFilter = 'all';
 let currentSort = 'order';
 let searchTimeout = null;
+let productSearchController = null;
 let isSearchFocused = false;
-let productsPerPage = 20; // Lot assez large pour les défilements rapides
-const initialProductsLimit = 60; // Même premier lot que monApp
-const backgroundProductsLimit = 1000; // Préchargement en arrière-plan comme monApp
+let productsPerPage = 12;
+const initialProductsLimit = 12;
 let currentPage = 1;
 let isLoadingMore = false;
 let hasMoreProducts = true;
+let catalogOffset = 0;
 let allProducts = []; // Stockage de tous les produits récupérés de l'API
+let activeCampaigns = [];
+let activeCategories = [];
 let loadedProductIds = new Set(); // Tracker des produits déjà chargés
 let isLoadingRemainingProducts = false; // Flag pour éviter les appels multiples au chargement du reste
+let isLoadingRecommendedProducts = true;
+let recommendedProductsError = '';
 
 // Safe localStorage helpers - Protected against Tracking Prevention
 function safeLocalStorage(operation, key, value = null) {
@@ -6318,19 +6425,24 @@ function mapApiProductToFrontend(apiProduct) {
     
     // Combiner images et vidéos dans un tableau media
     const mediaArray = [...images, ...videos];
-    
-    // Réduction FIXE de 20% pour TOUS les produits
-    const discountPercent = 20;
-    const originalPrice = Math.floor(apiProduct.prix / (1 - discountPercent / 100));
-    
     const normalizedCategory = normalizeWebCategory(apiProduct.categorie);
 
-    return {
+    const normalizedProduct = {
         id: apiProduct.id,
         name: apiProduct.nom,
-        price: apiProduct.prix,
-        originalPrice: originalPrice,
-        discountPercent: discountPercent,
+        price: Number(apiProduct.prix) || 0,
+        basePrice: Number(apiProduct.prix) || 0,
+        originalPrice: null,
+        discountPercent: 0,
+        promoActive: apiProduct.promo_active === true || ['1', 'true'].includes(String(apiProduct.promo_active || '').toLowerCase()),
+        promoPrice: Number(apiProduct.promo_price),
+        promoStart: apiProduct.promo_start || '',
+        promoEnd: apiProduct.promo_end || '',
+        promoText: apiProduct.promo_text || '',
+        promoTextValue: apiProduct.promo_text || '',
+        promoImageUrl: apiProduct.promo_image_url || '',
+        promoImage: '',
+        baseImages: mediaArray,
         category: normalizedCategory,
         subcategory: apiProduct.subcategorie || apiProduct.sous_categorie || '',
         images: mediaArray,
@@ -6346,8 +6458,11 @@ function mapApiProductToFrontend(apiProduct) {
         ordre: apiProduct.ordre || 9999,
         quantiteMinimale: apiProduct.quantite_minimale || 1,
         recommande: apiProduct.recommande || 0,  // ✅ Ajout du champ recommandé
-        moment: apiProduct.moment || 0  // ✅ Ajout du champ moment
+        moment: apiProduct.moment || 0, // ✅ Ajout du champ moment
+        rawCategory: apiProduct.categorie || ''
     };
+
+    refreshProductPromotion(normalizedProduct);
     
     // 🔍 DEBUG: Afficher la structure pour les produits Business
     if (normalizedProduct.category === 'business' || apiProduct.categorie === '💼 Prestige Business') {
@@ -6365,23 +6480,71 @@ function mapApiProductToFrontend(apiProduct) {
     return normalizedProduct;
 }
 
+async function loadActiveCampaigns() {
+    const apiUrls = [...new Set([window.API_BASE_URL, window.API_FALLBACK_URL].filter(Boolean))];
+    let lastError = null;
+
+    for (const apiUrl of apiUrls) {
+        try {
+            const response = await fetch(`${apiUrl}/campaigns/active`);
+            if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
+            const data = await response.json();
+            if (!data.success) throw new Error(data.message || 'Réponse invalide pour les campagnes');
+            const receivedCampaigns = Array.isArray(data.campaigns)
+                ? data.campaigns
+                : data.campaign ? [data.campaign] : [];
+            activeCampaigns = receivedCampaigns.map(campaign => ({
+                ...campaign,
+                products: Array.isArray(campaign.products)
+                    ? campaign.products.map(mapApiProductToFrontend)
+                    : []
+            }));
+            activeCampaigns.forEach(campaign => {
+                campaign.products.forEach(product => {
+                    const existingIndex = allProducts.findIndex(item => String(item.id) === String(product.id));
+                    if (existingIndex >= 0) allProducts[existingIndex] = product;
+                    else allProducts.push(product);
+                    loadedProductIds.add(String(product.id));
+                });
+            });
+            renderActiveCampaigns();
+
+            const promoBar = document.getElementById('promo-bar');
+            const tickerCampaigns = activeCampaigns.filter(campaign => String(campaign.ticker_text || '').trim());
+            const tickerText = tickerCampaigns.map(campaign => String(campaign.ticker_text).trim()).join(' • ');
+            if (promoBar) {
+                const ticker = document.getElementById('campaign-ticker-text');
+                const duplicateTicker = document.getElementById('campaign-ticker-duplicate');
+                if (ticker) ticker.textContent = tickerText;
+                if (duplicateTicker) duplicateTicker.textContent = tickerText;
+                const storageKey = `campaignPromoBarClosed:${tickerCampaigns.map(campaign => campaign.slug).sort().join('|') || 'active'}`;
+                window.campaignPromoBarStorageKey = storageKey;
+                const previouslyClosed = safeLocalStorage('get', storageKey) === 'true';
+                promoBar.classList.toggle('hidden', !tickerText || previouslyClosed);
+                window.updateCampaignTickerLayout?.();
+            }
+            return;
+        } catch (error) {
+            lastError = error;
+            console.warn(`Échec du chargement de la campagne depuis ${apiUrl}:`, error);
+        }
+    }
+
+    activeCampaigns = [];
+    renderActiveCampaigns();
+    document.getElementById('promo-bar')?.classList.add('hidden');
+    window.updateCampaignTickerLayout?.();
+    if (lastError) console.error('Impossible de charger les campagnes actives:', lastError);
+}
+
 // Aligner les variantes de categorie de l'admin sur les filtres du site.
 function normalizeWebCategory(category) {
     const normalized = String(category || '').trim().toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    if (normalized.includes('prestige') || normalized.includes('business') ||
-        normalized.includes('wholesale') || normalized.includes('gros') ||
-        normalized.includes('vente en gros')) {
-        return 'business';
-    }
-
-    if (['sport', 'sports', 'sport & loisirs', 'sports & loisirs', 'loisirs'].includes(normalized)) {
-        return 'sport';
-    }
-
     const categoryMapping = {
         'e-librairie': 'educatif',
+        'e librairie': 'educatif',
         'educatif': 'educatif',
         'electronique': 'electronique',
         'electrique': 'electronique',
@@ -6390,11 +6553,174 @@ function normalizeWebCategory(category) {
         'beaute': 'beaute',
         'cosmetiques': 'beaute',
         'fast food': 'fastfood',
+        'fast-food': 'fastfood',
         'fastfood': 'fastfood',
         'nourriture': 'fastfood'
     };
 
-    return categoryMapping[normalized] || normalized;
+    const getFilterKey = value => {
+        const key = String(value || '').trim().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (key.includes('prestige') || key.includes('business') || key.includes('wholesale')
+            || key.includes('gros') || key.includes('vente en gros')) {
+            return 'business';
+        }
+        if (['sport', 'sports', 'sport & loisirs', 'sports & loisirs', 'sport-loisirs', 'sports-loisirs', 'loisirs'].includes(key)) {
+            return 'sport';
+        }
+        return categoryMapping[key] || key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    };
+    const filterKey = getFilterKey(normalized);
+    const matchingCategory = activeCategories.find(item =>
+        getFilterKey(item.nom) === filterKey || getFilterKey(item.slug) === filterKey
+    );
+
+    return matchingCategory ? getFilterKey(matchingCategory.slug || matchingCategory.nom) : filterKey;
+}
+
+function getActiveProductPromotion(product, now = Date.now()) {
+    const basePrice = Number(product.basePrice ?? product.price);
+    const promoPrice = Number(product.promoPrice);
+    const promoStart = Date.parse(product.promoStart);
+    const promoEnd = Date.parse(product.promoEnd);
+    const isActive = product.promoActive === true
+        && Number.isFinite(basePrice)
+        && Number.isFinite(promoPrice)
+        && promoPrice > 0
+        && promoPrice < basePrice
+        && Number.isFinite(promoStart)
+        && Number.isFinite(promoEnd)
+        && now >= promoStart
+        && now < promoEnd;
+
+    return isActive ? { basePrice, promoPrice } : null;
+}
+
+function getProductPromoImageUrl(imagePath) {
+    const value = String(imagePath || '').trim();
+    if (!value) return '';
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+    if (value.startsWith('//')) return `${window.location.protocol}${value}`;
+
+    const backendBase = String(window.API_BASE_URL || '').replace(/\/api\/?$/, '');
+    return backendBase ? `${backendBase}/${value.replace(/^\/+/, '')}` : value;
+}
+
+function refreshProductPromotion(product, now = Date.now()) {
+    if (!Array.isArray(product.baseImages)) {
+        product.baseImages = Array.isArray(product.images) ? product.images.slice() : [];
+    }
+
+    const promotion = getActiveProductPromotion(product, now);
+    product.price = promotion ? promotion.promoPrice : Number(product.basePrice ?? product.price) || 0;
+    product.originalPrice = promotion ? promotion.basePrice : null;
+    product.discountPercent = promotion
+        ? Math.round(((promotion.basePrice - promotion.promoPrice) / promotion.basePrice) * 100)
+        : 0;
+    product.promoTextValue = String(product.promoTextValue ?? product.promoText ?? '');
+    product.promoText = promotion ? product.promoTextValue : '';
+    product.promoImage = promotion && product.promoImageUrl
+        ? getProductPromoImageUrl(product.promoImageUrl)
+        : '';
+    product.images = product.promoImage
+        ? [product.promoImage, ...product.baseImages.filter(image => image !== product.promoImage)]
+        : product.baseImages.slice();
+
+    return product;
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
+function getCategoryIconMarkup(icon) {
+    const value = String(icon || '').trim();
+    if (!value) return '<i class="fas fa-tag mr-1"></i>';
+
+    if (/^(fas|far|fab|fa)\s+fa-[a-z0-9-]+(?:\s+fa-[a-z0-9-]+)*$/i.test(value)) {
+        return `<i class="${escapeHtml(value)} mr-1"></i>`;
+    }
+    if (/^[a-z0-9-]+$/i.test(value)) {
+        const iconClass = value.toLowerCase() === 'grid'
+            ? 'fa-th'
+            : value.toLowerCase().startsWith('fa-') ? value : `fa-${value}`;
+        return `<i class="fas ${iconClass} mr-1"></i>`;
+    }
+    return `${escapeHtml(value)} `;
+}
+
+function renderCategoryButtons(categories) {
+    const container = document.getElementById('category-buttons');
+    if (!container) return;
+
+    const seenFilters = new Set(['all']);
+    const buttons = categories.reduce((result, category) => {
+        const name = String(category.nom || '').trim();
+        const filter = normalizeWebCategory(category.slug || name);
+        if (!name || !filter || seenFilters.has(filter)) return result;
+        seenFilters.add(filter);
+
+        result.push(`
+            <button type="button" data-category-filter="${escapeHtml(filter)}" aria-pressed="${currentFilter === filter}"
+                    class="category-tag px-3 py-1.5 text-xs md:text-sm font-medium ${currentFilter === filter ? 'text-purple-700 border-purple-600' : 'text-gray-700 border-transparent'} hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2">
+                ${getCategoryIconMarkup(category.icone)}${escapeHtml(name)}
+            </button>
+        `);
+        return result;
+    }, []);
+
+    container.innerHTML = `
+        <button type="button" data-category-filter="all" aria-pressed="${currentFilter === 'all'}"
+                class="category-tag px-3 py-1.5 text-xs md:text-sm font-medium ${currentFilter === 'all' ? 'text-purple-700 border-purple-600' : 'text-gray-700 border-transparent'} hover:text-purple-600 cursor-pointer whitespace-nowrap transition-colors border-b-2">
+            <i class="fas fa-th mr-1"></i>Tous
+        </button>
+        ${buttons.join('')}
+    `;
+}
+
+function isModeSubcategoryFilter(filter) {
+    return filter.startsWith('mode-')
+        && !activeCategories.some(category => normalizeWebCategory(category.slug || category.nom) === filter);
+}
+
+async function loadCategoriesFromApi() {
+    const container = document.getElementById('category-buttons');
+    try {
+        let response = await fetch(`${window.API_BASE_URL}/categories`);
+        if (!response.ok && window.API_FALLBACK_URL) {
+            response = await fetch(`${window.API_FALLBACK_URL}/categories`);
+        }
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.categories)) {
+            throw new Error('Réponse API des catégories invalide');
+        }
+
+        activeCategories = data.categories
+            .filter(category => category && (category.actif === undefined || category.actif === true || Number(category.actif) === 1))
+            .sort((left, right) => (Number(left.ordre) || 0) - (Number(right.ordre) || 0));
+        allProducts.forEach(product => {
+            product.category = normalizeWebCategory(product.rawCategory || product.categorie || product.category);
+        });
+        renderCategoryButtons(activeCategories);
+        if (allProducts.length) {
+            displayProducts(currentFilter, true);
+        }
+    } catch (error) {
+        console.error('Impossible de charger les catégories depuis l’API:', error);
+        if (container) {
+            container.insertAdjacentHTML('beforeend', '<span role="status" class="px-2 py-1.5 text-xs text-red-600 whitespace-nowrap">Catégories indisponibles</span>');
+        }
+    }
 }
 
 // � FONCTION HELPER ROBUSTE POUR DÉTECTION PRESTIGE BUSINESS
@@ -6413,7 +6739,8 @@ function isBusinessProduct(product) {
 }
 
 // �🎨 FONCTION POUR CRÉER UNE CARTE DE PRODUIT (MANQUAIT!)
-function createProductCard(product) {
+function createProductCard(product, prioritizeImage = false) {
+    refreshProductPromotion(product);
     const imageSrc = product.images && product.images.length > 0 ? product.images[0] : '/images/prestige-shop.png';
     const images = product.images || [imageSrc];
     const cardId = `card-${product.id}-${Date.now()}`;
@@ -6432,7 +6759,8 @@ function createProductCard(product) {
                 <!-- Main Image (Contain mode) -->
                  <img src="${imageSrc}" 
                      alt="${product.name}" 
-                     loading="eager"
+                     loading="${prioritizeImage ? 'eager' : 'lazy'}"
+                     fetchpriority="${prioritizeImage ? 'high' : 'auto'}"
                      decoding="async"
                      class="w-full h-full object-contain opacity-0 group-hover:scale-105 transition-[transform,opacity] duration-300"
                      onload="this.classList.remove('opacity-0'); this.classList.add('opacity-100');"
@@ -6460,6 +6788,11 @@ function createProductCard(product) {
                 ${product.discountPercent > 0 && !isOutOfStock ? `
                     <div class="absolute bottom-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs shadow-lg">
                         -${product.discountPercent}%
+                    </div>
+                ` : ''}
+                ${product.promoText && !isOutOfStock ? `
+                    <div class="promo-badge absolute bottom-2 left-2 max-w-[75%] bg-red-600/90 text-white px-2 py-1 rounded-full text-[10px] font-bold shadow-lg truncate">
+                        ${escapeHtml(product.promoText)}
                     </div>
                 ` : ''}
                 
@@ -6503,7 +6836,7 @@ function createProductCard(product) {
                 <!-- Price -->
                 <div class="flex items-baseline gap-2 mb-3">
                     <span class="text-lg font-bold ${isOutOfStock ? 'text-gray-500' : 'text-purple-600'}">${product.price.toLocaleString()} FCFA</span>
-                    ${product.discountPercent > 0 && !isOutOfStock ? `
+                    ${product.originalPrice > product.price && !isOutOfStock ? `
                         <span class="text-xs text-gray-400 line-through">${product.originalPrice.toLocaleString()} FCFA</span>
                     ` : ''}
                 </div>
@@ -6630,13 +6963,15 @@ async function loadProductsFromApi(forceRefresh = false) {
                     const parsed = JSON.parse(cachedProducts);
                     if (Array.isArray(parsed) && parsed.length > 0) {
                         console.log(`📌 Cache trouvé: ${parsed.length} produits`);
-                        allProducts = parsed.map(product => ({
+                        allProducts = parsed.map(product => refreshProductPromotion({
                             ...product,
-                            category: normalizeWebCategory(product.category || product.categorie)
+                            basePrice: Number(product.basePrice ?? product.price) || 0,
+                            baseImages: Array.isArray(product.baseImages) ? product.baseImages : product.images,
+                            category: normalizeWebCategory(product.rawCategory || product.categorie || product.category)
                         })); // Charger tous les produits du cache
                         allProducts.forEach(p => loadedProductIds.add(String(p.id).trim()));
-                        preloadProductImages(allProducts);
-                        currentPage = Math.max(1, Math.min(3, Math.ceil(allProducts.length / productsPerPage)));
+                        preloadProductImages(allProducts.slice(0, 4));
+                        currentPage = 1;
                         displayProducts(currentFilter, true);
                         hideSplashScreen();
                         console.log(`✅ ${allProducts.length} produits du cache affichés`);
@@ -6711,8 +7046,8 @@ async function loadProductsFromApi(forceRefresh = false) {
             
             // 💾 REMPLACER AVEC les données fraîches de l'API
             allProducts = apiProducts;
-            // Certains environnements limitent la réponse à 20 malgré limit=60.
-            // Tant qu'un lot est reçu, le préchargement du reste doit continuer.
+            catalogOffset = data.produits.length;
+            // L'API peut renvoyer moins d'articles que demandé; utiliser le nombre réel reçu.
             hasMoreProducts = data.produits.length > 0;
             loadedProductIds.clear();
             allProducts.forEach(p => loadedProductIds.add(String(p.id).trim()));
@@ -6722,8 +7057,9 @@ async function loadProductsFromApi(forceRefresh = false) {
             allProducts.sort((a, b) => a.ordre - b.ordre);
             
             // Afficher
-            currentPage = Math.max(1, Math.ceil(allProducts.length / productsPerPage));
+            currentPage = 1;
             displayProducts(currentFilter, true);
+            updateCartUI();
             hideSplashScreen();
             
             console.log(`✅ ${allProducts.length} produits affichés (synchronisés avec API)`);
@@ -6732,10 +7068,9 @@ async function loadProductsFromApi(forceRefresh = false) {
             safeLocalStorage('set', 'cachedProducts', JSON.stringify(allProducts));
             safeLocalStorage('set', 'productsCacheTime', Date.now().toString());
             
-            // Le premier lot est visible immédiatement. Les lots suivants sont chargés au scroll.
+            // Les articles suivants sont chargés au fur et à mesure du défilement.
             isLoadingMore = false;
             setProductsLoadingMore(false);
-            void loadRemainingProducts(backgroundProductsLimit);
             return;
         } else {
             throw new Error('Réponse API invalide');
@@ -6936,8 +7271,7 @@ async function loadRemainingProducts(requestLimit = productsPerPage) {
     isLoadingRemainingProducts = true;
     
     try {
-        // Utiliser le nombre de produits déjà chargés comme offset
-        const offset = allProducts.length;
+        const offset = catalogOffset;
         console.log(`Chargement du prochain lot (offset: ${offset}, limite: ${requestLimit})...`);
         
         const response = await fetch(`${window.API_BASE_URL}/produits?limit=${requestLimit}&offset=${offset}`);
@@ -6954,6 +7288,7 @@ async function loadRemainingProducts(requestLimit = productsPerPage) {
             return 0;
         }
 
+        catalogOffset += data.produits.length;
         hasMoreProducts = data.produits.length > 0;
         
         // Mapper les produits restants et filtrer les doublons
@@ -6963,7 +7298,6 @@ async function loadRemainingProducts(requestLimit = productsPerPage) {
         
         if (remainingProducts.length === 0) {
             console.log('⚠️ Aucun nouveau produit trouvé (tous étaient des doublons)');
-            hasMoreProducts = false;
             return 0;
         }
         
@@ -6978,9 +7312,10 @@ async function loadRemainingProducts(requestLimit = productsPerPage) {
         remainingProducts.forEach(p => loadedProductIds.add(String(p.id).trim()));
         
         // Mettre à jour le cache
-        localStorage.setItem('cachedProducts', JSON.stringify(allProducts));
+        safeLocalStorage('set', 'cachedProducts', JSON.stringify(allProducts));
         
         console.log(`✅ ${remainingProducts.length} nouveaux produits ajoutés. Total: ${allProducts.length}`);
+        displayRecommendedProducts();
         return remainingProducts.length;
         
     } catch (error) {
@@ -6994,8 +7329,18 @@ async function loadRemainingProducts(requestLimit = productsPerPage) {
 
 // Initialisation
 document.addEventListener('DOMContentLoaded', function() {
+    const activeCampaignsPromise = loadActiveCampaigns();
     // Désactiver le scroll pendant le splash screen
     document.body.style.overflow = 'hidden';
+
+    const categoryButtons = document.getElementById('category-buttons');
+    categoryButtons?.addEventListener('click', event => {
+        const button = event.target.closest('button[data-category-filter]');
+        if (button && categoryButtons.contains(button)) {
+            filterProducts(button.dataset.categoryFilter);
+        }
+    });
+    void loadCategoriesFromApi();
     
     // 🔍 Fonction de diagnostic globale pour surveiller les doublons
     window.diagnosticProductsDuplicates = function() {
@@ -7104,13 +7449,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }).catch(err => {
         console.error('❌ Erreur lors du chargement des produits:', err);
+    }).finally(async () => {
+        await activeCampaignsPromise;
+        loadRecommendedProducts().catch(error => {
+            console.error('❌ Erreur lors du chargement des produits recommandés:', error);
+        });
     });
     
     updateCartUI();
     checkAuth();
     displayRecommendedProducts();
-    displayMomentProducts();
-    // Bannière supprimée pour design simplifié
 });
 
 // Fonction de tri des produits
@@ -7194,7 +7542,7 @@ function displayProducts(filter = 'all', reset = true) {
     }
     
     // Gérer les sous-catégories mode
-    if (filter.startsWith('mode-')) {
+    if (isModeSubcategoryFilter(filter)) {
         const subcategory = filter.replace('mode-', '');
         // Filtrer par catégorie 'mode' et sous-catégorie correspondante
         filteredProducts = allProducts.filter(p => 
@@ -7224,7 +7572,10 @@ function displayProducts(filter = 'all', reset = true) {
     
     const newProductsHTML = productsToShow
         .slice(reset ? 0 : (currentPage - 1) * productsPerPage)
-        .map(product => createProductCard(product))
+        .map((product, index) => createProductCard(
+            product,
+            reset && index < (window.innerWidth < 640 ? 2 : 4)
+        ))
         .join('');
     
     if (reset) grid.innerHTML = newProductsHTML;
@@ -7241,8 +7592,9 @@ function displayProducts(filter = 'all', reset = true) {
     // Marquer les favoris dans l'interface
     markFavoritesInUI();
     
-    // Afficher les produits recommandés
-    displayRecommendedProducts();
+    if (reset) {
+        displayRecommendedProducts();
+    }
 }
 
 function showProductLoadingSkeletons(count = 8) {
@@ -7263,12 +7615,15 @@ function showProductLoadingSkeletons(count = 8) {
 }
 
 function preloadProductImages(products) {
-    const imageUrls = [...new Set(products.flatMap(product => Array.isArray(product.images) ? product.images : []))]
+    const imageUrls = [...new Set(products
+        .slice(0, 4)
+        .map(product => Array.isArray(product.images) ? product.images[0] : '')
+    )]
         .filter(url => typeof url === 'string' && url.trim());
 
     const startPreload = () => {
         let nextIndex = 0;
-        const concurrency = 4;
+        const concurrency = 2;
 
         const loadNextBatch = () => {
             const batch = imageUrls.slice(nextIndex, nextIndex + concurrency);
@@ -7281,7 +7636,7 @@ function preloadProductImages(products) {
                 image.src = getAbsoluteImagePath(url);
             });
 
-            window.setTimeout(loadNextBatch, 40);
+            window.setTimeout(loadNextBatch, 80);
         };
 
         loadNextBatch();
@@ -7493,7 +7848,7 @@ function loadMoreProducts() {
     
     let filteredProducts;
     // Gérer les sous-catégories mode
-    if (currentFilter.startsWith('mode-')) {
+    if (isModeSubcategoryFilter(currentFilter)) {
         const subcategory = currentFilter.replace('mode-', '');
         // Filtrer par catégorie 'mode' et sous-catégorie correspondante
         filteredProducts = allProducts.filter(p => 
@@ -7617,51 +7972,22 @@ function loadMoreProducts() {
             displayProducts(category, true);
             
             // Mise à jour des tags de catégories actifs
-            document.querySelectorAll('.category-tag').forEach(tag => {
-                tag.classList.remove('ring-2', 'ring-white', 'ring-opacity-50');
+            document.querySelectorAll('#category-buttons [data-category-filter]').forEach(tag => {
+                const isActive = tag.dataset.categoryFilter === category
+                    || (isModeSubcategoryFilter(category) && tag.dataset.categoryFilter === 'mode');
+                tag.setAttribute('aria-pressed', String(isActive));
+                tag.classList.toggle('text-purple-700', isActive);
+                tag.classList.toggle('border-purple-600', isActive);
+                tag.classList.toggle('text-gray-700', !isActive);
+                tag.classList.toggle('border-transparent', !isActive);
             });
-            
-            // Gestion des sous-catégories mode
-            if (category.startsWith('mode-')) {
-                // Pour les sous-catégories mode, activer le tag Mode
-                const tags = document.querySelectorAll('.category-tag');
-                tags[3]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 4ème tag = Mode
-            } else if (category === 'mode') {
-                // Activer le tag Mode
-                const tags = document.querySelectorAll('.category-tag');
-                tags[3]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 4ème tag = Mode
-            } else if (category === 'all') {
-                // Activer le tag "Tous les produits"
-                const tags = document.querySelectorAll('.category-tag');
-                tags[0]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 1er tag = Tous
-            } else if (category === 'educatif') {
-                // Activer le tag Éducatif
-                const tags = document.querySelectorAll('.category-tag');
-                tags[1]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 2ème tag = Éducatif
-            } else if (category === 'electronique') {
-                // Activer le tag Électronique
-                const tags = document.querySelectorAll('.category-tag');
-                tags[2]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 3ème tag = Électronique
-            } else if (category === 'fastfood') {
-                // Activer le tag Fast Food
-                const tags = document.querySelectorAll('.category-tag');
-                tags[5]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 6ème tag = Fast Food
-            } else if (category === 'beaute') {
-                // Activer le tag Beauté
-                const tags = document.querySelectorAll('.category-tag');
-                tags[4]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 5ème tag = Beauté
-            } else if (category === 'business') {
-                // Activer le tag Business
-                const tags = document.querySelectorAll('.category-tag');
-                tags[6]?.classList.add('ring-2', 'ring-white', 'ring-opacity-50'); // 7ème tag = Business
-            }
             
             // Gestion des descriptions de catégories
             document.querySelectorAll('.category-description').forEach(desc => {
                 desc.classList.add('hidden');
             });
             
-            if (category !== 'all' && !category.startsWith('mode-')) {
+            if (category !== 'all' && !isModeSubcategoryFilter(category)) {
                 const descElement = document.getElementById('desc-' + category);
                 if (descElement) {
                     descElement.classList.remove('hidden');
@@ -7703,12 +8029,16 @@ function loadMoreProducts() {
                 'fastfood': 'Fast Food',
                 'business': 'Business'
             };
-            return names[category] || category;
+            const dynamicCategory = activeCategories.find(item =>
+                normalizeWebCategory(item.slug || item.nom) === category
+            );
+            return dynamicCategory?.nom || names[category] || category;
         }
 
         // 📸 Fonction pour obtenir l'image principale d'un produit
         function getProductMainImage(product) {
             if (!product) return '/images/prestige-shop.png';
+            refreshProductPromotion(product);
             
             // Essayer images d'abord (format du frontend)
             if (product.images && Array.isArray(product.images) && product.images.length > 0) {
@@ -7847,6 +8177,7 @@ function loadMoreProducts() {
                 showNotification('❌ Produit non trouvé', 'error');
                 return;
             }
+            refreshProductPromotion(product);
             
             console.log('🛒 Ajout depuis modal - ProductId:', productId, 'Variantes sélectionnées:', selectedVariants[productId]);
 
@@ -7904,6 +8235,7 @@ function loadMoreProducts() {
             const existingItem = findCartItem(productId);
             
             if (existingItem) {
+                existingItem.price = product.price;
                 existingItem.quantity += quantityToAdd;
                 console.log('✅ Quantité augmentée pour produit existant:', productId);
             } else {
@@ -7971,6 +8303,7 @@ function loadMoreProducts() {
                 showNotification('❌ Produit non trouvé', 'error');
                 return;
             }
+            refreshProductPromotion(product);
             
             // Vérifier si c'est un produit business avec quantité minimale
             const isBusiness = isBusinessProduct(product);
@@ -7985,6 +8318,7 @@ function loadMoreProducts() {
                 const existingItem = findCartItem(productId);
                 
                 if (existingItem) {
+                    existingItem.price = product.price;
                     existingItem.quantity += minQty;
                 } else {
                     const newItem = ensureCartItemKey({
@@ -8036,6 +8370,7 @@ function loadMoreProducts() {
                 showNotification('❌ Produit non trouvé', 'error');
                 return;
             }
+            refreshProductPromotion(product);
             
             // ✅ VÉRIFIER SI LE PRODUIT A DES VARIANTES - AFFICHER LA MODAL
             if (hasProductVariants(product)) {
@@ -8117,6 +8452,7 @@ function loadMoreProducts() {
             const existingItem = findCartItem(productId);
             
             if (existingItem) {
+                existingItem.price = product.price;
                 existingItem.quantity += quantityToAdd; // Utiliser quantityToAdd au lieu de 1
             } else {
                 const newItem = ensureCartItemKey({
@@ -8244,6 +8580,7 @@ function loadMoreProducts() {
                 showNotification('❌ Produit non trouvé', 'error');
                 return;
             }
+            refreshProductPromotion(product);
             
             // 🚫 VÉRIFIER SI LE PRODUIT EST EN RUPTURE DE STOCK
             if (product.status === 'epuise') {
@@ -8282,6 +8619,7 @@ function loadMoreProducts() {
             
             // Ajouter au panier avec la quantité sélectionnée
             if (existingItem) {
+                existingItem.price = product.price;
                 existingItem.quantity += selectedQty;
             } else {
                 const newItem = {
@@ -8360,8 +8698,38 @@ function loadMoreProducts() {
             }
         }
 
+        function refreshCartPrices() {
+            if (!allProducts.length || !cart.length) return false;
+
+            let changed = false;
+            cart.forEach(item => {
+                const product = allProducts.find(candidate => String(candidate.id) === String(item.id));
+                if (!product) return;
+
+                refreshProductPromotion(product);
+                const currentImage = getProductMainImage(product);
+                const currentOriginalPrice = product.originalPrice || null;
+                if (Number(item.price) !== product.price
+                    || item.image !== currentImage
+                    || Number(item.originalPrice || 0) !== Number(currentOriginalPrice || 0)
+                    || item.promoText !== product.promoText) {
+                    item.price = product.price;
+                    item.originalPrice = currentOriginalPrice;
+                    item.discountPercent = product.discountPercent;
+                    item.promoText = product.promoText;
+                    item.image = currentImage;
+                    item.images = product.images.slice();
+                    changed = true;
+                }
+            });
+
+            if (changed) persistCart();
+            return changed;
+        }
+
         // Mise à jour de l'interface du panier
         function updateCartUI() {
+            refreshCartPrices();
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             const badge = document.getElementById('cart-badge');
             const floatBadge = document.getElementById('cart-float-badge');
@@ -8404,6 +8772,7 @@ function loadMoreProducts() {
 
         // Affichage du contenu du panier
         function displayCart() {
+            refreshCartPrices();
             const cartItems = document.getElementById('cart-items');
             const cartTotal = document.getElementById('cart-total');
             const cartSubtotal = document.getElementById('cart-subtotal');
@@ -8480,7 +8849,11 @@ function loadMoreProducts() {
                     </div>
 
                     <div class="cart-item-right">
-                        <div class="cart-item-price">${Number(item.price || 0).toLocaleString()} F CFA</div>
+                        <div class="cart-item-price">
+                            ${Number(item.price || 0).toLocaleString()} F CFA
+                            ${item.originalPrice > item.price ? `<span class="ml-1 text-xs text-gray-400 line-through">${Number(item.originalPrice).toLocaleString()} F CFA</span>` : ''}
+                        </div>
+                        ${item.promoText ? `<div class="text-xs font-semibold text-red-600">${escapeHtml(item.promoText)}</div>` : ''}
                         <div class="cart-item-actions">
                             <div class="cart-item-quantity">
                                 <button onclick="updateQuantity('${encodeURIComponent(item._key || buildCartVariantKey(item))}', -1)" aria-label="Diminuer la quantité">
@@ -8533,13 +8906,11 @@ function loadMoreProducts() {
                 return (product.recommande === 1 || product.recommande === '1')
                        && product.status !== 'epuise';  // 🚫 EXCLURE les produits épuisés
             });
-
             // Générer le HTML pour chaque produit
-            const carouselHTML = recommendedProducts.map(product => {
+            const carouselHTML = recommendedProducts.length
+                ? recommendedProducts.map(product => {
+                refreshProductPromotion(product);
                 const imageUrl = getProductMainImage(product);
-                const discount = product.discountPercent || 20;
-                const originalPrice = product.price / (1 - discount / 100);
-                const isInCart = cart.some(item => item.id === product.id);
 
                 return `
                     <div class="flex-shrink-0 w-40 group">
@@ -8549,6 +8920,8 @@ function loadMoreProducts() {
                                 <img src="${getAbsoluteImagePath(imageUrl)}" 
                                      alt="${product.name}" 
                                      class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 p-2"
+                                     loading="lazy"
+                                     decoding="async"
                                      onerror="this.src='/images/placeholder.png';">
                                 
                                 <!-- Like/Favorite Button (Top Right) -->
@@ -8557,10 +8930,12 @@ function loadMoreProducts() {
                                     <i class="fas fa-heart text-lg"></i>
                                 </button>
                                 
-                                <!-- Badge discount (Bottom Right - Reduced Size) -->
+                                ${product.discountPercent > 0 ? `
                                 <div class="absolute bottom-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs shadow-lg">
-                                    -${discount}%
+                                    -${product.discountPercent}%
                                 </div>
+                                ` : ''}
+                                ${product.promoText ? `<div class="absolute bottom-2 left-2 max-w-[75%] bg-red-600/90 text-white px-2 py-1 rounded-full text-[10px] font-bold truncate">${escapeHtml(product.promoText)}</div>` : ''}
                                 
                                 <!-- Bouton Ajouter au panier en hover -->
                                 <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
@@ -8578,13 +8953,13 @@ function loadMoreProducts() {
                                 <h4 class="font-bold text-sm text-gray-800 line-clamp-2 mb-1">${product.name}</h4>
                                 
                                 <!-- Catégorie -->
-                                <p class="text-xs text-gray-500 mb-2">${product.category || 'Produit'}</p>
+                                <p class="text-xs text-gray-500 mb-2">${escapeHtml(getCategoryName(product.category) || 'Produit')}</p>
                                 
                                 <!-- Prix -->
                                 <div class="mt-auto mb-2">
                                     <div class="flex items-center gap-2">
                                         <span class="font-bold text-purple-600">${product.price.toLocaleString()} FCFA</span>
-                                        <span class="text-xs text-gray-400 line-through">${Math.round(originalPrice).toLocaleString()} FCFA</span>
+                                        ${product.originalPrice > product.price ? `<span class="text-xs text-gray-400 line-through">${product.originalPrice.toLocaleString()} FCFA</span>` : ''}
                                     </div>
                                 </div>
 
@@ -8597,7 +8972,14 @@ function loadMoreProducts() {
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('')
+                : `<p class="w-full py-6 text-center text-sm text-gray-500">${
+                    isLoadingRecommendedProducts
+                        ? 'Chargement des produits recommandés…'
+                        : recommendedProductsError
+                            ? 'Impossible de charger les produits recommandés.'
+                            : 'Aucun produit recommandé pour le moment.'
+                }</p>`;
             
             // Mettre à jour TOUS les carousels recommandés (haut de page + panier)
             recommendedCarousels.forEach(carousel => {
@@ -8608,96 +8990,160 @@ function loadMoreProducts() {
             markFavoritesInUI();
         }
 
-        // Afficher les produits du moment (carousel horizontal)
-        function displayMomentProducts() {
-            const momentCarousel = document.getElementById('moment-carousel');
-            if (!momentCarousel) return;
+        function renderCampaignProductCard(product) {
+            refreshProductPromotion(product);
+            const imageUrl = getAbsoluteImagePath(getProductMainImage(product));
+            const productName = escapeHtml(product.name || 'Produit');
+            const categoryName = escapeHtml(getCategoryName(product.category) || 'Produit');
+            const hasDiscount = product.discountPercent > 0 && product.originalPrice > product.price;
 
-            // Filtrer UNIQUEMENT les produits avec moment = 1 ET status !== 'epuise'
-            const momentProducts = allProducts.filter(product => {
-                return (product.moment === 1 || product.moment === '1') 
-                       && product.status !== 'epuise';  // 🚫 EXCLURE les produits épuisés
-            });
+            return `
+                <article class="new-year-promo-card group flex cursor-pointer flex-col overflow-hidden"
+                         onclick="openProductQuickView(${Number(product.id)})">
+                    <div class="relative">
+                        <img src="${escapeHtml(imageUrl)}" alt="${productName}" loading="lazy" decoding="async"
+                             onerror="this.src='/images/prestige-shop.png';">
+                        <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-amber-800 shadow">
+                            ${hasDiscount ? 'Offre active' : 'Sélection spéciale'}
+                        </span>
+                        ${hasDiscount ? `<span class="absolute right-3 top-3 rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white shadow">
+                            -${product.discountPercent}%
+                        </span>` : ''}
+                    </div>
+                    <div class="flex flex-1 flex-col p-4">
+                        <p class="text-xs font-medium text-gray-500">${categoryName}</p>
+                        <h3 class="mt-1 line-clamp-2 min-h-10 font-bold text-gray-900">${productName}</h3>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="font-bold text-purple-700">${product.price.toLocaleString()} FCFA</span>
+                            ${hasDiscount ? `<span class="text-xs text-gray-400 line-through">${product.originalPrice.toLocaleString()} FCFA</span>` : ''}
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); addToCart(${Number(product.id)})"
+                                class="mt-4 min-h-10 rounded-lg bg-purple-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-purple-800">
+                            <i class="fas fa-shopping-bag mr-1" aria-hidden="true"></i>
+                            Profiter de l’offre
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
 
-            // Générer le HTML pour chaque produit
-            const carouselHTML = momentProducts.map(product => {
-                const imageUrl = getProductMainImage(product);
-                const discount = product.discountPercent || 20;
-                const originalPrice = product.price / (1 - discount / 100);
+        function renderActiveCampaigns() {
+            const container = document.getElementById('campaigns-container');
+            if (!container) return;
+            container.innerHTML = activeCampaigns.map(campaign => {
+                const id = Number(campaign.id);
+                const title = escapeHtml(campaign.title || '');
+                const eyebrow = escapeHtml(campaign.eyebrow || '');
+                const subtitle = escapeHtml(campaign.subtitle || '');
+                const imageUrl = campaign.banner_image_url || campaign.mobile_image_url || '';
+                const mobileImageUrl = campaign.mobile_image_url || '';
+                const products = (campaign.products || []).filter(product => product.status === 'actif');
+                const selectionTitle = escapeHtml(campaign.selection_title || campaign.title || '');
+                const selectionSubtitle = escapeHtml(campaign.selection_subtitle || '');
+                const cta = campaign.cta_label
+                    ? `<a href="${escapeHtml(campaign.cta_url || '#produits')}" class="new-year-cta-primary inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-3 text-sm font-bold shadow-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200">${escapeHtml(campaign.cta_label)}<i class="fas fa-arrow-down" aria-hidden="true"></i></a>`
+                    : '';
+                const secondaryCta = campaign.secondary_cta_label
+                    ? `<a href="${escapeHtml(campaign.secondary_cta_url || '#produits')}" class="inline-flex min-h-11 items-center rounded-full border border-white/40 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">${escapeHtml(campaign.secondary_cta_label)}</a>`
+                    : '';
+                const picture = imageUrl
+                    ? `<picture class="pointer-events-none absolute inset-0 z-0">${mobileImageUrl ? `<source srcset="${escapeHtml(mobileImageUrl)}" media="(max-width: 640px)">` : ''}<img src="${escapeHtml(imageUrl)}" alt="" aria-hidden="true" class="h-full w-full object-cover opacity-25"></picture>`
+                    : '';
+                const productSection = products.length
+                    ? `<section id="campaign-products-${id}" class="new-year-promotions mx-auto mb-8 max-w-7xl px-4 sm:mb-12 sm:px-6" aria-labelledby="campaign-selection-title-${id}">
+                        <div class="mb-4 flex items-end justify-between gap-3"><div>
+                            ${eyebrow ? `<p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">${eyebrow}</p>` : ''}
+                            <h2 id="campaign-selection-title-${id}" class="mt-1 text-xl font-bold text-gray-900 sm:text-2xl">${selectionTitle}</h2>
+                            ${selectionSubtitle ? `<p class="mt-1 text-sm text-gray-600">${selectionSubtitle}</p>` : ''}
+                        </div></div>
+                        <div class="overflow-x-auto pb-3 scrollbar-hide"><div class="flex min-h-12 min-w-full gap-4" aria-live="polite">
+                            ${products.map(renderCampaignProductCard).join('')}
+                        </div></div>
+                    </section>`
+                    : '';
 
-                return `
-                    <div class="flex-shrink-0 w-40 group">
-                        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all cursor-pointer border border-gray-100 h-full flex flex-col" onclick="openProductQuickView(${product.id})">
-                            <!-- Image -->
-                            <div class="relative w-full h-40 overflow-hidden bg-gray-100 cursor-pointer">
-                                <img src="${getAbsoluteImagePath(imageUrl)}" 
-                                     alt="${product.name}" 
-                                     class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 p-2"
-                                     onerror="this.src='/images/placeholder.png';">
-                                
-                                <!-- Badge "Nouveau" ou "Populaire" -->
-                                <div class="absolute top-2 left-2 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-full px-3 py-1 text-xs font-bold shadow-lg">
-                                    <i class="fas fa-fire mr-1"></i> Tendance
-                                </div>
-                                
-                                <!-- Like/Favorite Button (Top Right) -->
-                                <button onclick="event.stopPropagation(); toggleFavorite(${product.id}, this);" 
-                                        class="absolute top-2 right-12 bg-white/90 hover:bg-white text-red-500 hover:text-red-600 p-2 rounded-full shadow-md hover:shadow-lg transition-all z-10 active:scale-90">
-                                    <i class="fas fa-heart text-lg"></i>
-                                </button>
-                                
-                                <!-- Badge discount (Bottom Right) -->
-                                <div class="absolute bottom-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs shadow-lg">
-                                    -${discount}%
-                                </div>
-                                
-                                <!-- Bouton Ajouter au panier en hover -->
-                                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-                                    <button onclick="event.stopPropagation(); addToCart(${product.id})" 
-                                            class="bg-purple-600 hover:bg-purple-700 text-white px-2 py-2 rounded-lg font-bold text-xs transition-all transform scale-0 group-hover:scale-100 flex items-center justify-center gap-1.5">
-                                        <i class="fas fa-shopping-cart text-xs"></i>
-                                        <span class="text-xs">Ajouter au panier</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Contenu -->
-                            <div class="p-3 flex-1 flex flex-col">
-                                <!-- Nom produit -->
-                                <h4 class="font-bold text-sm text-gray-800 line-clamp-2 mb-1">${product.name}</h4>
-                                
-                                <!-- Catégorie -->
-                                <p class="text-xs text-gray-500 mb-2">${product.category || 'Produit'}</p>
-                                
-                                <!-- Prix -->
-                                <div class="mt-auto mb-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-bold text-purple-600">${product.price.toLocaleString()} FCFA</span>
-                                        <span class="text-xs text-gray-400 line-through">${Math.round(originalPrice).toLocaleString()} FCFA</span>
-                                    </div>
-                                </div>
-
-                                <!-- Bouton sur mobile -->
-                                <button onclick="event.stopPropagation(); addToCart(${product.id})" 
-                                        class="w-full min-h-9 px-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold text-[10px] transition-all group-hover:hidden flex items-center justify-center gap-1">
-                                    <i class="fas fa-shopping-cart text-xs"></i> Ajouter au panier
-                                </button>
-                            </div>
+                return `<section id="campaign-banner-${id}" class="new-year-banner mx-auto my-5 max-w-7xl px-5 py-8 sm:my-8 sm:px-10 sm:py-12" aria-labelledby="campaign-title-${id}">
+                    ${picture}
+                    <div class="new-year-banner-content flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+                        <div class="max-w-2xl">
+                            ${eyebrow ? `<p class="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-amber-200 sm:text-sm">${eyebrow}</p>` : ''}
+                            <h2 id="campaign-title-${id}" class="max-w-xl text-3xl font-black leading-tight text-white sm:text-5xl">${title}</h2>
+                            <p class="mt-3 max-w-xl text-sm leading-relaxed text-purple-100 sm:text-base">${subtitle}</p>
+                            <div class="mt-6 flex flex-wrap gap-3">${cta}${secondaryCta}</div>
                         </div>
                     </div>
-                `;
+                </section>${productSection}`;
             }).join('');
-            
-            // Mettre à jour le carousel
-            momentCarousel.innerHTML = carouselHTML;
-            
-            // Marquer les favoris dans les nouveaux éléments
             markFavoritesInUI();
+        }
+
+        async function loadRecommendedProducts() {
+            const apiUrls = [...new Set([window.API_BASE_URL, window.API_FALLBACK_URL].filter(Boolean))];
+            let lastError = null;
+            isLoadingRecommendedProducts = true;
+            recommendedProductsError = '';
+            displayRecommendedProducts();
+
+            for (const apiUrl of apiUrls) {
+                try {
+                    const response = await fetch(`${apiUrl}/produits?recommande=1&limit=12&offset=0`);
+                    if (!response.ok) {
+                        throw new Error(`Erreur HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    if (!data.success || !Array.isArray(data.produits)) {
+                        throw new Error('Réponse invalide pour les produits recommandés');
+                    }
+
+                    let apiProducts = data.produits;
+                    if (apiProducts.some(product => Number(product.recommande) !== 1)) {
+                        console.warn('Le serveur ignore le filtre recommande; utilisation du mode de compatibilité.');
+                        const compatibilityResponse = await fetch(`${apiUrl}/produits?limit=1000&offset=0`);
+                        if (!compatibilityResponse.ok) {
+                            throw new Error(`Erreur HTTP ${compatibilityResponse.status} lors du chargement des recommandations`);
+                        }
+
+                        const compatibilityData = await compatibilityResponse.json();
+                        if (!compatibilityData.success || !Array.isArray(compatibilityData.produits)) {
+                            throw new Error('Réponse invalide lors du chargement des recommandations');
+                        }
+                        apiProducts = compatibilityData.produits.filter(product =>
+                            Number(product.recommande) === 1
+                        );
+                    }
+
+                    const recommendedProducts = apiProducts
+                        .map(mapApiProductToFrontend)
+                        .filter(product => product.status !== 'epuise');
+                    const loadedIds = new Set(allProducts.map(product => String(product.id).trim()));
+                    const newProducts = recommendedProducts.filter(product =>
+                        !loadedIds.has(String(product.id).trim())
+                    );
+
+                    allProducts = allProducts.concat(newProducts).sort((a, b) => a.ordre - b.ordre);
+                    newProducts.forEach(product => loadedProductIds.add(String(product.id).trim()));
+                    safeLocalStorage('set', 'cachedProducts', JSON.stringify(allProducts));
+
+                    isLoadingRecommendedProducts = false;
+                    displayRecommendedProducts();
+                    return;
+                } catch (error) {
+                    lastError = error;
+                    console.warn(`Échec du chargement des recommandations depuis ${apiUrl}:`, error);
+                }
+            }
+
+            isLoadingRecommendedProducts = false;
+            recommendedProductsError = lastError ? lastError.message : 'API indisponible';
+            displayRecommendedProducts();
+            throw lastError || new Error('Aucune API disponible pour les produits recommandés');
         }
 
         // Ajouter rapidement au panier depuis les recommandations
         function addQuickToCart(productId, productName, price, image, description) {
             const product = allProducts.find(p => p.id === productId);
+            if (product) refreshProductPromotion(product);
             
             // Vérifier si le produit a besoin de variantes et si elles sont sélectionnées
             if (product && hasProductVariants(product)) {
@@ -8709,6 +9155,7 @@ function loadMoreProducts() {
             const existingItem = findCartItem(productId);
             
             if (existingItem) {
+                if (product) existingItem.price = product.price;
                 existingItem.quantity++;
             } else {
                 // Utiliser l'objet produit complet si disponible
@@ -8838,6 +9285,7 @@ function loadMoreProducts() {
                 return;
             }
 
+            refreshCartPrices();
             const submittedItems = cart.map(item => ({ ...item }));
             const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             window.cartSubtotal = total;
@@ -10549,13 +10997,72 @@ function loadMoreProducts() {
         function performSearch(query, isMobile = false) {
             // Recherche dès la première lettre
             if (!query || query.length < 1) {
+                productSearchController?.abort();
                 document.getElementById('search-results-section').classList.add('hidden');
                 return;
             }
             
             const results = searchProducts(query);
-                    scheduleWebSearchTracking(query, results.length);
+            scheduleWebSearchTracking(query, results.length);
             displaySearchResults(results, query, isMobile);
+            if (query.length >= 2) {
+                void fetchSearchProducts(query, isMobile);
+            }
+        }
+
+        async function fetchSearchProducts(query, isMobile) {
+            productSearchController?.abort();
+            const controller = new AbortController();
+            productSearchController = controller;
+            const apiUrls = [...new Set([window.API_BASE_URL, window.API_FALLBACK_URL].filter(Boolean))];
+            let response = null;
+            let lastError = null;
+
+            for (const apiUrl of apiUrls) {
+                try {
+                    response = await fetch(
+                        `${apiUrl}/produits?search=${encodeURIComponent(query)}&limit=60&offset=0`,
+                        { signal: controller.signal }
+                    );
+                    if (response.ok) break;
+                    lastError = new Error(`Erreur HTTP ${response.status}`);
+                    response = null;
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                    lastError = error;
+                    response = null;
+                }
+            }
+
+            if (!response) {
+                console.warn('Recherche distante indisponible; résultats locaux conservés:', lastError);
+                return;
+            }
+
+            try {
+                const data = await response.json();
+                if (controller.signal.aborted || document.getElementById('search-input')?.value.trim() !== query) return;
+                if (!data.success || !Array.isArray(data.produits)) {
+                    throw new Error('Réponse API de recherche invalide');
+                }
+
+                const productsById = new Map(allProducts.map(product => [String(product.id), product]));
+                data.produits
+                    .map(mapApiProductToFrontend)
+                    .forEach(product => {
+                        productsById.set(String(product.id), product);
+                        loadedProductIds.add(String(product.id).trim());
+                    });
+                allProducts = [...productsById.values()].sort((left, right) => left.ordre - right.ordre);
+
+                const results = searchProducts(query);
+                scheduleWebSearchTracking(query, results.length);
+                displaySearchResults(results, query, isMobile);
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.warn('Impossible de traiter les résultats de recherche distante:', error);
+                }
+            }
         }
 
                 let webSearchTrackingTimeout;
@@ -10721,9 +11228,7 @@ function loadMoreProducts() {
         function createSearchProductCard(product, query, isMobile = false) {
             const rating = (4.2 + Math.random() * 0.8).toFixed(1);
             const reviewCount = Math.floor(Math.random() * 100) + 15;
-            // Réduction cohérente bazée sur le produit ID
-            const discount = (product.id % 5 === 0) ? ((product.id % 30) + 5) : 0;
-            const originalPrice = discount > 0 ? Math.floor(product.price / (1 - discount / 100)) : product.price;
+            refreshProductPromotion(product);
             const imageSrc = getProductMainImage(product);
 
             return `
@@ -10735,11 +11240,12 @@ function loadMoreProducts() {
                         <img src="${imageSrc}" alt="${product.name}" class="w-full h-full object-contain p-2" onerror="this.src='/images/placeholder.png';">
                         
                         <!-- Badge Discount -->
-                        ${discount > 0 ? `
+                        ${product.discountPercent > 0 ? `
                             <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg">
-                                -${discount}%
+                                -${product.discountPercent}%
                             </div>
                         ` : ''}
+                        ${product.promoText ? `<div class="absolute bottom-1 left-1 max-w-[85%] bg-red-600/90 text-white px-2 py-1 rounded-full text-[9px] font-bold truncate">${escapeHtml(product.promoText)}</div>` : ''}
                     </div>
 
                     <!-- Infos Produit -->
@@ -10758,6 +11264,7 @@ function loadMoreProducts() {
                         <p class="text-xs text-gray-600 line-clamp-1 mb-3">
                             ${highlightSearchTerm(product.description, query)}
                         </p>
+                        ${product.promoText ? `<p class="text-xs font-semibold text-red-600 mb-2">${escapeHtml(product.promoText)}</p>` : ''}
                         
                         <!-- Rating & Reviews -->
                         <div class="flex items-center gap-2 mb-3">
@@ -10771,8 +11278,8 @@ function loadMoreProducts() {
                         <!-- Prix -->
                         <div class="flex items-center gap-2 mt-auto">
                             <span class="text-lg font-bold text-purple-600">${product.price.toLocaleString()} FCFA</span>
-                            ${originalPrice > product.price ? `
-                                <span class="text-xs text-gray-400 line-through">${originalPrice.toLocaleString()}</span>
+                            ${product.originalPrice > product.price ? `
+                                <span class="text-xs text-gray-400 line-through">${product.originalPrice.toLocaleString()}</span>
                             ` : ''}
                         </div>
                     </div>
@@ -10790,8 +11297,7 @@ function loadMoreProducts() {
         function createSearchProductCardOld(product, query, isMobile = false) {
             const rating = (4.2 + Math.random() * 0.8).toFixed(1);
             const reviewCount = Math.floor(Math.random() * 100) + 15;
-            const discount = Math.random() > 0.6 ? Math.floor(Math.random() * 30) + 10 : 0;
-            const originalPrice = discount > 0 ? Math.floor(product.price / (1 - discount / 100)) : product.price;
+            refreshProductPromotion(product);
             const imageSrc = getProductMainImage(product);
 
             return `
@@ -10807,6 +11313,7 @@ function loadMoreProducts() {
                             <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-${getCategoryColor(product.category)} bg-opacity-10 text-${getCategoryColor(product.category).replace('500','700')} border border-${getCategoryColor(product.category)} border-opacity-30">
                                 ${getCategoryName(product.category)}
                             </span>
+                            ${product.promoText ? `<span class="text-xs font-semibold text-red-600">${escapeHtml(product.promoText)}</span>` : ''}
                         </div>
                         <h3 class="text-sm sm:text-base font-semibold text-gray-900 leading-snug line-clamp-2">
                             ${highlightSearchTerm(product.name, query)}
@@ -10817,7 +11324,7 @@ function loadMoreProducts() {
                         <div class="flex items-center gap-3 mt-2">
                             <div class="flex items-baseline gap-2">
                                 <span class="text-lg sm:text-xl font-extrabold text-purple-600">${product.price.toLocaleString()} FCFA</span>
-                                ${discount > 0 ? `<span class="text-xs text-gray-400 line-through">${originalPrice.toLocaleString()} FCFA</span>` : ''}
+                                ${product.originalPrice > product.price ? `<span class="text-xs text-gray-400 line-through">${product.originalPrice.toLocaleString()} FCFA</span>` : ''}
                             </div>
                             <div class="hidden sm:flex items-center text-xs text-gray-600">
                                 <i class="fas fa-star text-yellow-400 mr-1"></i>${rating} · ${reviewCount}
@@ -10855,6 +11362,7 @@ function loadMoreProducts() {
                 console.error('Produit non trouvé:', productId);
                 return;
             }
+            refreshProductPromotion(product);
             
             // Vérifier si le produit est en rupture de stock
             const isOutOfStock = product.status === 'epuise';
@@ -10964,6 +11472,7 @@ function loadMoreProducts() {
                                 <h1 class="text-2xl font-bold text-gray-900 mb-3">
                                     ${product.name}
                                 </h1>
+                                ${product.promoText ? `<p class="text-sm font-semibold text-red-600 mb-3">${escapeHtml(product.promoText)}</p>` : ''}
                                 
                                 <!-- Rating -->
                                 <div class="flex items-center gap-3 mb-4">
@@ -11125,6 +11634,7 @@ function loadMoreProducts() {
                             <div class="overflow-x-auto pb-3 -mx-6 px-6">
                                 <div class="flex gap-4 min-w-min">
                                     ${similarProducts.map(p => {
+                                        refreshProductPromotion(p);
                                         const isSimilarOutOfStock = p.status === 'epuise';
                                         return `
                                         <div class="flex-shrink-0 w-40 group ${isSimilarOutOfStock ? 'opacity-60 grayscale' : ''}">
@@ -11147,17 +11657,21 @@ function loadMoreProducts() {
                                                         <i class="fas fa-heart text-lg"></i>
                                                     </button>
                                                     
-                                                    <!-- Badge Discount (Bottom Right - Reduced Size) -->
+                                                    <!-- Badge Discount -->
+                                                    ${p.discountPercent > 0 ? `
                                                     <div class="absolute bottom-2 right-2 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs shadow-lg">
-                                                        -${p.discountPercent || 20}%
+                                                        -${p.discountPercent}%
                                                     </div>
+                                                    ` : ''}
                                                     `}
                                                 </div>
                                                 <div class="p-3 flex-1 flex flex-col">
                                                     <h4 class="font-bold text-sm text-gray-800 line-clamp-2 mb-1 ${isSimilarOutOfStock ? 'line-through text-gray-500' : ''}">${p.name}</h4>
                                                     <p class="text-xs text-gray-500 mb-2">${getCategoryName(p.category)}</p>
+                                                    ${p.promoText ? `<p class="text-xs font-semibold text-red-600 mb-2">${escapeHtml(p.promoText)}</p>` : ''}
                                                     <div class="mt-auto mb-2">
                                                         <span class="font-bold ${isSimilarOutOfStock ? 'text-gray-500' : 'text-purple-600'}">${p.price.toLocaleString()} FCFA</span>
+                                                        ${p.originalPrice > p.price ? `<span class="ml-1 text-xs text-gray-400 line-through">${p.originalPrice.toLocaleString()} FCFA</span>` : ''}
                                                     </div>
                                                     ${isSimilarOutOfStock ? `
                                                     <button disabled 

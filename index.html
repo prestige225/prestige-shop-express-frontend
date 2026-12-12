@@ -6118,25 +6118,15 @@ if (images && images.length > 0) {
         ];
 
 // ==================== CONFIGURATION API ====================
-// Définir l'URL de base de l'API avec fallback automatique
+// Utiliser le backend local uniquement en développement local.
 (function() {
     const hostname = window.location.hostname;
-    
-    // Configuration pour production (Render)
-    if (hostname.includes('onrender.com') || hostname.includes('prestige-shop')) {
-        window.API_BASE_URL = 'https://prestige-shop-backend.onrender.com/api';
-        window.API_FALLBACK_URL = 'http://localhost:5000/api'; // Fallback local
-    }
-    // Configuration pour développement local
-    else if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        window.API_BASE_URL = 'http://localhost:5000/api';
-        window.API_FALLBACK_URL = '';
-    }
-    // Défaut : essayer localhost d'abord, puis production
-    else {
-        window.API_BASE_URL = 'http://localhost:5000/api';
-        window.API_FALLBACK_URL = '';
-    }
+    const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(hostname);
+
+    window.API_BASE_URL = isLocalDevelopment
+        ? 'http://localhost:5000/api'
+        : 'https://prestige-shop-backend.onrender.com/api';
+    window.API_FALLBACK_URL = '';
     
     console.log('🌐 API Base URL:', window.API_BASE_URL);
     console.log('🔄 API Fallback URL:', window.API_FALLBACK_URL);
